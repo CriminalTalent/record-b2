@@ -47,7 +47,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{border:1px solid 
 .fig{position:absolute;bottom:-2%;height:88%;aspect-ratio:2/3;display:flex;align-items:flex-end;justify-content:center;z-index:4;transition:filter .8s;filter:brightness(.62) saturate(.7)}
 .fig.a{left:3%}.fig.b{right:3%}
 .fig span{display:none}
-@media(max-width:560px){.scene{width:128%;margin-left:-14%}.fig.a{left:12%}.fig.b{right:12%}}
+@media(max-width:560px){.scene{width:128%;margin-left:-14%}.plate.a{left:14%}.plate.b{right:14%}.fig.a{left:12%}.fig.b{right:12%}}
 .fig img,.fig svg{width:100%;height:100%;object-fit:contain;object-position:bottom}
 [data-lamp=a] .fig.a,[data-lamp=b] .fig.b{filter:brightness(1.08) saturate(1) drop-shadow(0 0 12px #ffe2a044)}
 [data-lamp=a] .fig.b,[data-lamp=b] .fig.a{filter:brightness(.33) saturate(.45)}
@@ -171,7 +171,7 @@ input::placeholder,textarea::placeholder{color:#5b6067}
 .recui em{position:absolute;left:0;right:0;top:6px;text-align:center;font-style:normal;color:#ddd;font-size:11px}
 @media(max-width:560px){.recui em{font-size:9px;top:20px}.plate{top:34px;font-size:11px}}
 #stage,#dbar,#sidetabs,#nav,.plate,.recui,.fig{user-select:none;-webkit-user-select:none}img{-webkit-user-drag:none;user-drag:none}
-@media(min-width:1000px){body.play .fig{height:76%;bottom:-1%}body.play .fig.a{left:1%}body.play .fig.b{right:1%}}
+@media(min-width:1000px){body.play .fig{height:76%;bottom:5%}body.play .fig.a{left:1%}body.play .fig.b{right:1%}}
 
 /* 심문실의 서늘한 공기: 차가운 안개 층과 떠다니는 먼지 */
 .fog{position:absolute;inset:0;z-index:5;pointer-events:none;mix-blend-mode:screen;opacity:.55;
@@ -206,6 +206,39 @@ button:disabled{opacity:.4}
 #settings .sw{font-size:11px;letter-spacing:.08em;padding:1px 8px;background:#41454B;color:#92969C}
 #settings .tgon{border-color:var(--green)}
 #settings .tgon .sw{background:var(--green);color:#101214}
+@media(max-width:560px){.plate.a{left:14%}.plate.b{right:14%}}
+
+.tl[hidden]{display:none}.tl small{display:none}.btns{display:flex;gap:8px}
+@media(min-width:1000px){
+ body.play .wrap{grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto}
+ body.play #vn{grid-column:2;grid-row:2/4}
+ body.play #dbar{grid-column:3;grid-row:2;align-self:start;position:static;display:grid;grid-template-columns:1fr;gap:6px;padding:10px 12px;background:var(--card);border:1px solid var(--line);margin:0}
+ body.play #dbar .tl{display:flex;flex-direction:column;gap:0}
+ body.play #dbar .tl small{display:block;color:var(--warn);font-weight:700;font-size:13px;letter-spacing:.04em}
+ body.play #dbar #timer{font:700 34px/1.15 ui-monospace,Menlo,Consolas,monospace;color:var(--txt)}
+ body.play #dbar .grow{font-size:13px;line-height:1.5}
+ body.play #dbar .btns{justify-content:flex-end;flex-wrap:wrap}
+ body.play #typing{grid-column:2;grid-row:auto}
+ body.play #side:not([hidden]){grid-row:2/8}
+ body.play #ui{display:contents}
+ body.play #ui>p.dim,body.play #ui>.card.red{grid-column:2;grid-row:auto;margin:6px 0 0}
+ body.play #ui>.controls{grid-column:2;grid-row:auto;margin-top:8px}
+ body.play #ui>.controls:has(>details[data-d=qs]){display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px;align-items:start}
+ body.play #ui>.controls>details[data-d=qs]{grid-column:1;grid-row:1/3;margin:0}
+ body.play #ui>.controls>p.dim{grid-column:2;grid-row:1;margin:0}
+ body.play #ui>.controls>.card:not(details){grid-column:2;grid-row:2;margin:0}
+ body.play #ui>.controls .card textarea{min-height:110px}
+ body.play #ui>.card.minilog{grid-column:3;grid-row:3/8;position:sticky;top:8px;align-self:stretch;contain:size;max-height:calc(100vh - 250px);display:flex;flex-direction:column;margin:0;overflow:hidden}
+ body.play #ui>.card.minilog #minilog{flex:1;overflow:auto;min-height:0}
+}
+@media(min-width:1000px){body.play #ui>.card:not(.minilog):not(.red){grid-column:2}}
+@media(min-width:1000px){
+ body.play #ui>p.dim{display:none}
+ body.play #ui>.controls{margin-top:6px}
+ body.play #ui>.controls .card textarea{min-height:72px;height:72px}
+ body.play #ui>.controls>details[data-d=qs] .opt{padding:6px 10px;min-height:0}
+}
+@media(min-width:1000px){body.play #dbar[hidden]{display:none}}
 </style>
 </head>
 <body>
@@ -247,7 +280,7 @@ function josa(w,j){
   return w+pair[f&&!(pair[1]==="로"&&f===8)?0:1];
 }
 const fill=(t,n)=>String(t).replace(/\{(A|B|X|Y|VICTIM|DETECTIVE|THIRD|PLACE)\}(이랑|이라|으로|이|가|은|는|을|를|과|와|로|아|야|랑|라)?/g,(m,k,j)=>j?josa(n[k],j):n[k]);
-const EMOS={shake:"동요",angry:"분노",sad:"슬픔",smile:"미소",silent:"침묵·눈감음"};
+const EMOS={shake:"동요·놀람",angry:"분노",sad:"슬픔",smile:"미소",silent:"침묵·눈감음"};
 const RELATIONS=["동료","친구","연인","옛 연인","가족","라이벌","거의 모르는 사이","직접 입력"];
 const MOTIVES={clash:"언쟁 중 우발적 충돌",hide:"기록 조작 사실의 은폐",plan:"처음부터 계획한 범행",grudge:"오래된 원한",unknown:"아직 모르겠다"};
 
@@ -1422,8 +1455,8 @@ function drawBar(){
   const el=$("#dbar"),show=V&&V.k==="rp"&&!(net==="local"&&curtain);el.hidden=!show;if(!show){el.innerHTML="";return}
   const[mine,theirs]=V.ready,[ms,os]=V.said,min=V.min,ok=ms>=min;
   const label=mine?"← 더 이야기할래요":ok?(V.phase==="prologue"?"준비 완료":"이야기 마치기"):`${min-ms}번 더 말하기`;
-  el.innerHTML=`<span id="timer" class="dim"></span><span class="dim grow">내 발언 ${ms}/${min} · ${esc(V.opp.name)} ${os}/${min}<br>${mine&&!theirs?"상대를 기다리는 중…":theirs&&!mine?`${esc(V.opp.name)}이(가) 마쳤어요`:"둘 다 마치면 다음 장면으로"}</span>
-   ${net==="local"?`<button data-act="swap">기기 넘기기</button>`:""}<button class="${ok&&!mine?"on":""}" data-act="ready" ${ok||mine?"":"disabled"}>${label}</button>`;
+  el.innerHTML=`<div class="tl"><small>발언 가능 시간</small><span id="timer" class="dim"></span></div><span class="dim grow">내 발언 ${ms}/${min} · ${esc(V.opp.name)} ${os}/${min}<br>${mine&&!theirs?"상대를 기다리는 중…":theirs&&!mine?`${esc(V.opp.name)}이(가) 마쳤어요`:"둘 다 마치면 다음 장면으로"}</span>
+   <div class="btns">${net==="local"?`<button data-act="swap">기기 넘기기</button>`:""}<button class="${ok&&!mine?"on":""}" data-act="ready" ${ok||mine?"":"disabled"}>${label}</button></div>`;
   tick();
 }
 function formView(){
@@ -1560,7 +1593,7 @@ function bar(){
 }
 let lastTick=0;
 function tick(){
-  const t=$("#timer");if(!t||V.left==null){if(t)t.textContent="";return}
+  const t=$("#timer");if(t)t.closest(".tl").hidden=V.left==null;if(!t||V.left==null){if(t)t.textContent="";return}
   const s=Math.max(0,Math.ceil((V.left-(Date.now()-V.at))/1000));
   t.textContent=s?`⏱ ${s/60|0}:${String(s%60).padStart(2,"0")}`:"⏱ 시간 지남";
   if(s&&s<=30&&s!==lastTick){lastTick=s;SFX.tick()}
