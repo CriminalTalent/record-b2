@@ -205,7 +205,7 @@ button:disabled{opacity:.4}
 </head>
 <body>
 <div class="wrap">
-<div id="bar"><span id="conn"></span><button id="gear" aria-label="설정" aria-expanded="false">⚙</button><div id="settings" hidden><button id="stest">소리 테스트</button><button id="snd" aria-label="소리 켜기/끄기">소리 켬</button><button id="mus" aria-label="배경음 켜기/끄기">배경음 켬</button><label class="row">음량 <input id="vol" type="range" min="0" max="1" step="0.05" aria-label="음량"></label><button id="shk">화면효과</button></div></div>
+<div id="bar"><span id="conn"></span><button id="gear" aria-label="설정" aria-expanded="false">⚙</button><div id="settings" hidden><button id="stest">소리 테스트</button><button id="snd" aria-label="소리 켜기/끄기">소리 켬</button><button id="mus" aria-label="배경음 켜기/끄기">배경음 켬</button><button id="savex">게임 저장 파일 내보내기</button><label class="row">음량 <input id="vol" type="range" min="0" max="1" step="0.05" aria-label="음량"></label><button id="shk">화면효과</button></div></div>
 <div id="vn">
 <div id="stage" hidden data-lamp="mid">
 <div class="scene">
@@ -1308,9 +1308,9 @@ const fmtAt=t=>t?new Date(t).toLocaleString("ko-KR",{month:"numeric",day:"numeri
 function loadPanel(host,guest){
   const rows=[];
   if(host?.G?.p){const g=host.G,c=CASES[g.cs],st=g.steps?.[g.at];
-    rows.push(`<div class="save"><div><b>CASE ${esc(c?.no||"")} ${esc(c?.title||"")}</b><div class="dim">${st?.k==="end"?"종료됨 · 녹취록 보기":esc(CHNAME[st?.ch??0])} · ${g.p.map(p=>esc(p.name)).join(" × ")} · ${host.net==="host"?"온라인 방 "+esc(host.code)+" (방장)":"한 기기"}${host.at?" · "+fmtAt(host.at):""}</div></div><button class="on" data-act="resume">불러오기</button><button data-act="drop">삭제</button></div>`)}
+    rows.push(`<div class="save"><div><b>CASE ${esc(c?.no||"")} ${esc(c?.title||"")}</b><div class="dim">${st?.k==="end"?"종료됨 · 녹취록 보기":esc(CHNAME[st?.ch??0])} · ${g.p.map(p=>esc(p.name)).join(" × ")} · ${host.net==="host"?"온라인 방 "+esc(host.code)+" (방장)":"한 기기"}${host.at?" · "+fmtAt(host.at):""}</div></div><button class="on" data-act="resume">불러오기</button><button data-act="exportsave">파일로 내보내기</button><button data-act="drop">삭제</button></div>`)}
   if(guest)rows.push(`<div class="save"><div><b>온라인 방 ${esc(guest.code)}</b><div class="dim">참가자로 다시 접속 (방장이 켜 있어야 해요)</div></div><button class="on" data-act="rejoin">다시 참가</button><button data-act="dropguest">삭제</button></div>`);
-  return`<div class="card"><h2>이전 게임 정보 불러오기</h2>${rows.join("")||'<p class="dim">저장된 게임이 없습니다.</p>'}</div>`;
+  return`<div class="card"><h2>이전 게임 정보 불러오기</h2>${rows.join("")||'<p class="dim">저장된 게임이 없습니다.</p>'}<label>저장 파일에서 불러오기 (.json)<input type="file" accept=".json,application/json" data-loadfile></label><p class="dim">이미지는 파일에 들어 있지 않아요. 다른 기기에서 이어하면 스탠딩은 기본 이미지로 시작합니다.</p></div>`;
 }
 function setup(){
   document.body.classList.remove("play");$("#side").hidden=true;
@@ -1450,6 +1450,23 @@ function endView(){
   <details class="card" data-d="th"><summary>게임 설계 해설</summary>${NOTES.map(([k,v])=>`<h3>${k}</h3><div>${v}</div>`).join("")}<p class="dim">게임 속 선택은 실제 성격 진단이나 거짓말 판별이 아닙니다.</p></details>
   <div class="card noprint"><h2>저장 · 공유</h2><label class="row"><input type="checkbox" id="pubOnly" checked>공개용 (동의하지 않은 비공개 기록 제외)</label><label class="row"><input type="checkbox" id="spoil">엔딩 카드에 진실(스포일러) 포함</label>
    <div class="row"><button data-exp="txt">TXT 녹취록</button><button data-exp="json">JSON</button><button data-exp="png">PNG 엔딩 카드</button><button data-exp="print">인쇄</button><button data-act="new">새 게임</button></div></div>`;
+}
+function exportSave(s){
+  if(!s?.G?.p)return alert("저장 파일은 방장(또는 한 기기)에서만 만들 수 있어요. 아직 진행 중인 게임이 없습니다.");
+  if(!confirm("이 파일에는 두 사람의 비밀과 진실이 모두 들어 있어요. 상대에게 보내지 말고 본인만 보관하세요. 내보낼까요?"))return;
+  const c=CASES[s.G.cs];
+  download(`B2-save-CASE${c?.no||"00"}-${new Date().toISOString().slice(0,10)}.json`,URL.createObjectURL(new Blob([JSON.stringify({b2save:1,G:s.G,net:s.net,code:s.code,at:Date.now()})],{type:"application/json"})));
+}
+function importSave(file){
+  const r=new FileReader();r.onload=()=>{
+    try{
+      const o=JSON.parse(r.result),g=o?.G;
+      if(!(o?.b2save===1&&g&&Array.isArray(g.p)&&g.p.length===2&&CASES[g.cs]&&Array.isArray(g.steps)&&Number.isInteger(g.at)&&g.at>=0&&g.at<g.steps.length&&Array.isArray(g.chat)))throw 0;
+      if(store.get("b2save3")&&!confirm("지금 저장된 게임을 이 파일로 덮어쓸까요?"))return;
+      store.set("b2save3",{G:g,net:o.net==="host"?"host":"local",code:/^[A-Z0-9]{6}$/.test(o.code||"")?o.code:"",at:Date.now()});
+      loadOpen=true;setup();
+    }catch{alert("녹취실 B2 저장 파일이 아니거나 손상된 파일입니다.")}
+  };r.readAsText(file.slice(0,8e6));
 }
 function download(name,url){const a=document.createElement("a");a.href=url;a.download=name;a.click()}
 const LOGOIMG=new Image();LOGOIMG.src=LOGO;
@@ -1614,7 +1631,7 @@ const ACT={
     if(cfg.mode==="local"){net="local";me=0;curtain=true;newGame({...cfg.set,done:played()},[profile(cfg.chars[0],0),profile(cfg.chars[1],1)]);ART=[cleanArt(cfg.chars[0]),cleanArt(cfg.chars[1])];saveGameArt();sync()}
     else if(cfg.mode==="host"){G=null;host()}
     else{const code=cfg.code.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(code))return alert("6자리 방 코드를 입력하세요.");join(code)}},
-  loadpanel(){loadOpen=!loadOpen;setup()},resume,drop(){store.del("b2save3");setup()},dropguest(){store.del("b2guest");setup()},rejoin(){join(store.get("b2guest").code)},
+  loadpanel(){loadOpen=!loadOpen;setup()},exportsave(){exportSave(store.get("b2save3"))},resume,drop(){store.del("b2save3");setup()},dropguest(){store.del("b2guest");setup()},rejoin(){join(store.get("b2guest").code)},
   new(){store.del("b2guest");store.del("b2save3");location.reload()},
   lift(){curtain=false;render()},
   say(){const t=val("say").trim();if(t&&send({type:"chat",text:t,emo})){sayDraft="";emo="";const e=$("#say");if(e)e.value=""}},
@@ -1645,6 +1662,7 @@ document.addEventListener("click",e=>{
     for(let i=0;i<10;i++)setTimeout(()=>SFX.key("a"),i*(i>5?190:80));setTimeout(()=>SFX.move("a"),1500);setTimeout(()=>SFX.move("b"),2500)}
   else if(b.id==="gear"){const p=$("#settings");p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden)}
   else if(b.id==="snd"){dev.sound=!dev.sound;store.set("b2dev",dev);audio();bar()}
+  else if(b.id==="savex"){exportSave(G?{G,net,code:roomCode}:null)}
   else if(b.id==="mus"){dev.music=dev.music===false;store.set("b2dev",dev);bar()}
   else if(b.id==="shk"){dev.shake=!dev.shake;store.set("b2dev",dev);document.body.classList.toggle("noshake",!dev.shake);bar()}
   else if(b.id==="nbclose")$("#nb").close();
@@ -1675,6 +1693,7 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   const t=e.target,d=t.dataset;if(V)return;
   if(d.img!==undefined&&t.files[0])shrink(t.files[0],async(u,size)=>{const c=cfg.chars[d.img];if(d.face)c.faces={...c.faces,[d.face]:u};else{c.img=u;c.size=size}save();if(!await saveArt())alert("이 브라우저에서는 이미지를 저장할 수 없어 이번 접속에만 유지됩니다.");setup()});
+  else if(d.loadfile!==undefined){if(t.files[0])importSave(t.files[0])}
   else if(d.avoid!==undefined){const a=new Set(cfg.set.avoid||[]);t.checked?a.add(d.avoid):a.delete(d.avoid);cfg.set.avoid=[...a];save()}
   else if(d.path&&t.type==="checkbox")put(d.path,t.checked);
   else if(["mode","set.relation"].includes(d.path)||t.type==="color")setup();
